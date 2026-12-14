@@ -1,8 +1,35 @@
 from fastapi import FastAPI
 
-app = FastAPI(title="Digital Banking API")
+from app.core.config import settings
+
+from app.core.exceptions import (
+
+    DBMSException,
+
+    dbms_exception_handler,
+
+    unhandled_exception_handler,
+
+)
+
+from app.core.logging import setup_logging
 
 
-@app.get("/")
-def health_check():
+
+setup_logging()
+
+
+
+app = FastAPI(title=settings.app_name)
+
+app.add_exception_handler(DBMSException, dbms_exception_handler)
+
+app.add_exception_handler(Exception, unhandled_exception_handler)
+
+
+
+@app.get("/health", tags=["system"])
+
+def health():
+
     return {"status": "ok"}
