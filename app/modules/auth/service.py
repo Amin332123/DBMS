@@ -28,7 +28,7 @@ class Auth:
             )
 
         if user.statut != StatutUtilisateur.ACTIF:
-            raise HTTPException(status_code=401, detail="This user is blocked")
+            raise HTTPException(status_code=403, detail="This user is blocked")
 
         return TokenResponse(
             user=user_to_out(user),
@@ -63,8 +63,8 @@ class Auth:
     
         if user.statut != StatutUtilisateur.ACTIF:
             raise HTTPException(
-                status_code=401,
-                detail="User account is inactive",
+                status_code=403,
+                detail="This user is blocked",
             )
     
         new_access_token =self._create_token(user, timedelta(minutes=settings.expire_minutes_access), "access")

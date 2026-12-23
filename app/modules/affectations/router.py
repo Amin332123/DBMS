@@ -10,6 +10,8 @@ from app.modules.affectations.service import AffectationService
 from app.modules.affectations.service_impl import AffectationServiceImpl
 from app.modules.audit.repository import AuditRepository
 from app.modules.audit.service_impl import AuditServiceImpl
+from app.modules.dependencies.authentication import require_roles
+from app.modules.users.models import RoleNom, User
 from app.modules.users.repository import UserRepository
 from app.modules.users.service_impl import UserServiceImpl
 
@@ -24,7 +26,12 @@ def get_affectation_service(db: Session = Depends(get_db)) -> AffectationService
     )
 
 
-@router.post("", response_model=AffectationOut, status_code=201)
+@router.post(
+    "",
+    response_model=AffectationOut,
+    status_code=201,
+    dependencies=[Depends(require_roles(RoleNom.ADMIN))],
+)
 def assign_client(
     data: AffectationCreate,
     service: AffectationService = Depends(get_affectation_service),
@@ -32,7 +39,11 @@ def assign_client(
     return service.assign(data)
 
 
-@router.put("/{client_id}", response_model=AffectationOut)
+@router.put(
+    "/{client_id}",
+    response_model=AffectationOut,
+    dependencies=[Depends(require_roles(RoleNom.ADMIN))],
+)
 def reassign_client(
     client_id: int,
     data: AffectationCreate,
@@ -46,6 +57,12 @@ def reassign_client(
 @router.get("", response_model=Page[AffectationOut])
 def list_assignments(
     params: PageParams = Depends(),
+    current_user: User = Depends(
+        require_roles(RoleNom.ADMIN, RoleNom.GESTIONNAIRE)
+    ),
     service: AffectationService = Depends(get_affectation_service),
 ) -> Page[AffectationOut]:
-    return service.list_assignments(params)
+    manager_id = None
+    if current_user.role.nom == RoleNom.GESTIONNAIRE:
+        manager_id = current_user.id
+    return service.list_assignments(params, manager_id)

@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import BusinessRuleException
+from app.core.exceptions import BusinessRuleException, ForbiddenException
 from app.core.pagination import Page, PageParams
 from app.modules.comptes.models import StatutCompte
 from app.modules.comptes.rules import WITHDRAWAL_LIMITS
@@ -86,8 +86,10 @@ class TransactionServiceImpl(TransactionService):
             destination_account_id=destination_id,
         )
 
-    def deposit(self, data: DepositRequest) -> TransactionOut:
-        self._active_account(data.account_id)
+    def deposit(self, data: DepositRequest, current_user) -> TransactionOut:
+        account = self._active_account(data.account_id)
+        if account.iduser != current_user.id:
+            raise ForbiddenException("This account is not yours")
         return self._save_transaction(
             transaction_type=TypeTransaction.DEPOT,
             amount=data.amount,
@@ -95,8 +97,10 @@ class TransactionServiceImpl(TransactionService):
             account_id=data.account_id,
         )
 
-    def withdraw(self, data: WithdrawalRequest) -> TransactionOut:
+    def withdraw(self, data: WithdrawalRequest, current_user) -> TransactionOut:
         account = self._active_account(data.account_id)
+        if account.iduser != current_user.id:
+            raise ForbiddenException("This account is not yours")
         limits = WITHDRAWAL_LIMITS[account.typecompte]
         if data.amount > limits["operation"]:
             raise BusinessRuleException(
@@ -122,7 +126,7 @@ class TransactionServiceImpl(TransactionService):
             account_id=data.account_id,
         )
 
-    def transfer(self, data: TransferRequest) -> TransactionOut:
+    def transfer(self, data: TransferRequest, current_user) -> TransactionOut:
         if data.source_account_id == data.destination_account_id:
             raise BusinessRuleException("Source and destination accounts must be different")
 
@@ -133,6 +137,8 @@ class TransactionServiceImpl(TransactionService):
         }
         source = accounts[data.source_account_id]
         destination = accounts[data.destination_account_id]
+        if source.iduser != current_user.id:
+            raise ForbiddenException("This account is not yours")
         if source.iduser != destination.iduser:
             raise BusinessRuleException("Transfers must be between accounts of the same client")
         if source.solde < data.amount:

@@ -14,15 +14,15 @@ from app.modules.transactions.schemas import (
 
 class TransactionService(ABC):
     @abstractmethod
-    def deposit(self, data: DepositRequest) -> TransactionOut:
+    def deposit(self, data: DepositRequest, current_user) -> TransactionOut:
         raise NotImplementedError
 
     @abstractmethod
-    def withdraw(self, data: WithdrawalRequest) -> TransactionOut:
+    def withdraw(self, data: WithdrawalRequest, current_user) -> TransactionOut:
         raise NotImplementedError
 
     @abstractmethod
-    def transfer(self, data: TransferRequest) -> TransactionOut:
+    def transfer(self, data: TransferRequest, current_user) -> TransactionOut:
         raise NotImplementedError
 
     @abstractmethod
