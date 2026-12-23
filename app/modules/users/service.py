@@ -21,7 +21,6 @@ class UserService(ABC):
     @abstractmethod
 
     def create_user(self, data: UserCreate) -> UserOut:
-
         raise NotImplementedError
 
 
@@ -43,11 +42,9 @@ class UserService(ABC):
         params: PageParams,
 
         search: str | None = None,
-
         role: RoleNom | None = None,
-
         statut: StatutUtilisateur | None = None,
-
+        user_ids: list[int] | None = None,
     ) -> Page[UserOut]:
 
         raise NotImplementedError
@@ -57,13 +54,10 @@ class UserService(ABC):
     @abstractmethod
 
     def update_user(self, user_id: int, data: UserUpdate) -> UserOut:
-
         raise NotImplementedError
 
-
-
     @abstractmethod
-
-    def set_statut(self, user_id: int, statut: StatutUtilisateur) -> UserOut:
-
+    def set_statut(
+        self, user_id: int, statut: StatutUtilisateur
+    ) -> UserOut:
         raise NotImplementedError

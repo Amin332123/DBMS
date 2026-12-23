@@ -55,7 +55,9 @@ class User(Base):
         SAEnum(StatutUtilisateur), default=StatutUtilisateur.ACTIF, nullable=False
 
     )
+    hashed_password: Mapped[str] = mapped_column(String(255), unique=True , nullable=False)
 
     id_role: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=False)
 
     role: Mapped[Role] = relationship(back_populates="users")
+

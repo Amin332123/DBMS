@@ -29,24 +29,19 @@ def seed() -> None:
 
 
         admin = db.scalar(select(User).where(User.email == "admin@finbank.ma"))
-
         if admin is None:
-
-            db.add(User(
-
-                nom="Admin", prenom="FinBank",
-
+            admin = User(
+                nom="Admin",
+                prenom="FinBank",
                 email="admin@finbank.ma",
-
                 statut=StatutUtilisateur.ACTIF,
-
                 id_role=roles[RoleNom.ADMIN].id,
-
-            ))
-
+            )
+            db.add(admin)
+            db.flush()
         db.commit()
-
-    print("Seed done: 3 roles + 1 admin")
+        admin_id = admin.id
+    print(f"Seed complete. Admin user ID: {admin_id}")
 
 
 

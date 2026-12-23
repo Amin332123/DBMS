@@ -1,40 +1,34 @@
 from typing import Generic, TypeVar
+
 from fastapi import Query
 from pydantic import BaseModel
-
 
 T = TypeVar("T")
 
 
-class PageParams( ) : 
-    
+class PageParams:
     def __init__(
-        self , 
+        self,
         page: int = Query(1, ge=1),
         size: int = Query(20, ge=1, le=100),
         sort: str | None = None,
-        order: str = Query("asc", pattern="^(asc|desc)$"), 
-    ) : 
+        order: str = Query("asc", pattern="^(asc|desc)$"),
+    ):
         self.page = page
         self.size = size
         self.sort = sort
         self.order = order
-    
-    @property 
-    def offset(self) -> int : 
-        return (self.page - 1) * self.size 
-    
-    
 
-class Page(BaseModel , Generic[T]) : 
+    @property
+    def offset(self) -> int:
+        return (self.page - 1) * self.size
+
+
+class Page(BaseModel, Generic[T]):
     items: list[T]
     total: int
     page: int
     size: int
-
-
-
-
 
 
         

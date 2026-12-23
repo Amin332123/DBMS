@@ -14,7 +14,7 @@ class UserCreate(BaseModel):
 
     role: RoleNom
 
-
+    password : str
 
 class UserUpdate(BaseModel):
 
@@ -24,6 +24,10 @@ class UserUpdate(BaseModel):
 
     email: EmailStr | None = None
 
+    password : str | None = None
+    
+class UserStatusUpdate(BaseModel):
+    statut: StatutUtilisateur
 
 
 class UserOut(BaseModel):

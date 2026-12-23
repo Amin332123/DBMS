@@ -1,0 +1,108 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+enum RoleNom {
+  CLIENT
+  GESTIONNAIRE
+  ADMIN
+}
+
+enum StatutUtilisateur {
+  ACTIF
+  BLOQUE
+}
+
+enum TypeCompte {
+  COURANT
+  EPARGNE
+}
+
+enum StatutCompte {
+  ACTIF
+  BLOQUE
+}
+
+enum TypeTransaction {
+  DEPOT
+  RETRAIT
+  VIREMENT
+}
+
+class Role {
+  id: int
+  nom: RoleNom
+}
+
+class User {
+  id: int
+  nom: str
+  prenom: str
+  email: str
+  statut: StatutUtilisateur
+  id_role: int
+}
+
+class Affectation {
+  id: int
+  idclient: int
+  idgestionnaire: int
+  date_affectation: date
+}
+
+class Compte {
+  id: int
+  numerocompte: str
+  solde: Decimal
+  typecompte: TypeCompte
+  statut: StatutCompte
+  dateouverture: date
+  iduser: int
+}
+
+class Transaction {
+  id: int
+  type: TypeTransaction
+  montant: Decimal
+  date: datetime
+  motif: str
+}
+
+class Depot {
+  idtransaction: int
+  idcompte: int
+}
+
+class Retrait {
+  idtransaction: int
+  idcompte: int
+}
+
+class Virement {
+  idtransaction: int
+  idcomptesource: int
+  idcompte_destination: int
+}
+
+class AuditLog {
+  id: int
+  iduser: int
+  action: str
+  entite: str
+  identite: int
+  details: str
+  date: datetime
+}
+
+Role "1" -- "0..*" User
+User "1" -- "0..*" Compte : owner
+User "1" -- "0..1" Affectation : client
+User "1" -- "0..*" Affectation : manager
+User "1" -- "0..*" AuditLog : actor
+Transaction "1" -- "0..1" Depot
+Transaction "1" -- "0..1" Retrait
+Transaction "1" -- "0..1" Virement
+Compte "1" -- "0..*" Depot
+Compte "1" -- "0..*" Retrait
+Compte "1" -- "0..*" Virement : source
+Compte "1" -- "0..*" Virement : destination
+@enduml
